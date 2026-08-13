@@ -1,0 +1,18 @@
+{
+  "project": "鎖了啦",
+  "version": "0.1",
+  "codename": "Home 3",
+  "platform": "iOS",
+  "architecture": "Local-first SwiftUI",
+  "server_required": false,
+  "v1_features": [
+    "我家",
+    "門",
+    "瓦斯",
+    "鑰匙",
+    "一鍵確認",
+    "最後確認時間",
+    "離家 Geofence",
+    "本機通知"
+  ]
+}
