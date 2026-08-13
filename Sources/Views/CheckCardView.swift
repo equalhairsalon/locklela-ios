@@ -6,73 +6,35 @@ struct CheckCardView: View {
     let onEdit: () -> Void
 
     var body: some View {
-        HStack(spacing: 14) {
-            Button(action: onConfirm) {
-                HStack(spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(AppTheme.background)
-                            .frame(width: 58, height: 58)
-
-                        Text(item.emoji)
-                            .font(.system(size: 31))
-                    }
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.title)
-                            .font(.system(size: 21, weight: .bold, design: .rounded))
-                            .foregroundStyle(AppTheme.ink)
-
-                        if let date = item.lastConfirmedAt {
-                            Text("最後確認 \(date.formatted(date: .omitted, time: .shortened))")
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
-                                .foregroundStyle(AppTheme.muted)
-                        } else {
-                            Text("今天還沒確認")
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
-                                .foregroundStyle(AppTheme.muted)
-                        }
-                    }
-
-                    Spacer()
-
-                    HStack(spacing: 6) {
-                        Image(systemName: item.lastConfirmedAt == nil ? "circle" : "checkmark.circle.fill")
-                        Text(item.completedVerb)
-                    }
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundStyle(item.lastConfirmedAt == nil ? AppTheme.muted : AppTheme.success)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .background(
-                        Capsule()
-                            .fill(
-                                item.lastConfirmedAt == nil
-                                ? AppTheme.background
-                                : AppTheme.success.opacity(0.13)
-                            )
-                    )
+        HStack(spacing: 12) {
+            Group {
+                if let asset = item.assetName {
+                    Image(asset).resizable().scaledToFit().padding(5)
+                } else {
+                    Text(item.emoji).font(.system(size: 31))
                 }
             }
-            .buttonStyle(.plain)
+            .frame(width: 58, height: 58)
+            .background(RoundedRectangle(cornerRadius: 15).fill(Color.white.opacity(0.62)))
 
-            Button(action: onEdit) {
-                Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(AppTheme.muted)
-                    .frame(width: 34, height: 44)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title).font(.system(size: 19, weight: .black, design: .rounded)).foregroundStyle(AppTheme.ink)
+                Text(item.lastConfirmedAt == nil ? "\(item.completedVerb)嗎？" : "最後確認 \(item.lastConfirmedAt!.formatted(date: .omitted, time: .shortened))")
+                    .font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(AppTheme.muted)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("更換\(item.title)")
+            Spacer()
+            Button(action: onConfirm) {
+                HStack(spacing: 5) {
+                    Image(systemName: item.lastConfirmedAt == nil ? "circle" : "checkmark.circle.fill")
+                        .font(.system(size: 27, weight: .bold))
+                    if item.lastConfirmedAt != nil { Text(item.completedVerb).font(.system(size: 13, weight: .bold, design: .rounded)) }
+                }
+                .foregroundStyle(item.lastConfirmedAt == nil ? Color(red:0.78,green:0.70,blue:0.58) : AppTheme.success)
+            }.buttonStyle(.plain)
+            Button(action:onEdit){ Image(systemName:"pencil").font(.system(size:14,weight:.bold)).foregroundStyle(AppTheme.brown).padding(8) }.buttonStyle(.plain)
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(AppTheme.card)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .stroke(AppTheme.outline, lineWidth: 1)
-                )
-        )
+        .padding(11)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(AppTheme.card).shadow(color:AppTheme.shadow,radius:8,y:4))
+        .overlay(RoundedRectangle(cornerRadius:18).stroke(AppTheme.outline,lineWidth:1))
     }
 }

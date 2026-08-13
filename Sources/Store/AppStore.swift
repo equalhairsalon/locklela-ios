@@ -19,9 +19,9 @@ final class AppStore: ObservableObject {
                 name: "我家",
                 emoji: "🏠",
                 items: [
-                    CheckItem(title: "門", emoji: "🔒", completedVerb: "鎖了"),
-                    CheckItem(title: "瓦斯", emoji: "🔥", completedVerb: "關了"),
-                    CheckItem(title: "毛孩", emoji: "🐾", completedVerb: "餵了")
+                    CheckItem(title: "門", emoji: "🚪", completedVerb: "鎖了", assetName: "door_illustration"),
+                    CheckItem(title: "瓦斯", emoji: "🔥", completedVerb: "關了", assetName: "gas_illustration"),
+                    CheckItem(title: "毛孩", emoji: "🐾", completedVerb: "餵了", assetName: "pet_illustration")
                 ]
             )
         }
@@ -42,7 +42,8 @@ final class AppStore: ObservableObject {
             CheckItem(
                 title: $0.title,
                 emoji: $0.emoji,
-                completedVerb: $0.completedVerb
+                completedVerb: $0.completedVerb,
+                assetName: $0.assetName
             )
         }
     }
@@ -52,7 +53,8 @@ final class AppStore: ObservableObject {
         home.items[index] = CheckItem(
             title: preset.title,
             emoji: preset.emoji,
-            completedVerb: preset.completedVerb
+            completedVerb: preset.completedVerb,
+            assetName: preset.assetName
         )
     }
 

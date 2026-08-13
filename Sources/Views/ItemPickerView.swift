@@ -2,126 +2,43 @@ import SwiftUI
 
 struct ItemPickerView: View {
     @Environment(\.dismiss) private var dismiss
-
     @ObservedObject var store: AppStore
     let replacingIndex: Int
-
-    @State private var customTitle = ""
-    @State private var customEmoji = "✨"
-    @State private var customVerb = "好了"
-    @State private var showingCustom = false
-
-    private let columns = [
-        GridItem(.flexible(), spacing: 10),
-        GridItem(.flexible(), spacing: 10),
-        GridItem(.flexible(), spacing: 10)
-    ]
+    @State private var customTitle=""
+    @State private var customEmoji="✨"
+    @State private var customVerb="好了"
+    @State private var showingCustom=false
+    private let columns=[GridItem(.flexible(),spacing:10),GridItem(.flexible(),spacing:10),GridItem(.flexible(),spacing:10)]
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                AppTheme.background.ignoresSafeArea()
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text("換一個")
-                                .font(.system(size: 30, weight: .black, design: .rounded))
-                                .foregroundStyle(AppTheme.ink)
-
-                            Text("免費版有 3 格，但內容都可以自己選。")
-                                .font(.system(size: 14, weight: .medium, design: .rounded))
-                                .foregroundStyle(AppTheme.muted)
+            ZStack { AppTheme.background.ignoresSafeArea(); ScrollView(showsIndicators:false){
+                VStack(alignment:.leading,spacing:16){
+                    Text("選擇項目").font(.system(size:28,weight:.black,design:.rounded)).frame(maxWidth:.infinity,alignment:.center)
+                    Text("選 3 個你最常忘記的 · 免費版可選 3 項").font(.system(size:12,weight:.medium,design:.rounded)).foregroundStyle(AppTheme.muted).frame(maxWidth:.infinity,alignment:.center)
+                    LazyVGrid(columns:columns,spacing:10){
+                        ForEach(CheckPreset.defaults){preset in
+                            Button{store.replaceFreeItem(at:replacingIndex,with:preset);dismiss()}label:{
+                                VStack(spacing:6){Image(preset.assetName).resizable().scaledToFit().frame(height:49).clipShape(RoundedRectangle(cornerRadius:10));Text(preset.title).font(.system(size:13,weight:.bold,design:.rounded)).foregroundStyle(AppTheme.ink)}
+                                .frame(maxWidth:.infinity).frame(height:96).padding(5).background(RoundedRectangle(cornerRadius:17).fill(AppTheme.card).shadow(color:AppTheme.shadow,radius:5,y:3)).overlay(RoundedRectangle(cornerRadius:17).stroke(AppTheme.outline,lineWidth:1))
+                            }.buttonStyle(.plain)
                         }
-
-                        LazyVGrid(columns: columns, spacing: 10) {
-                            ForEach(CheckPreset.defaults) { preset in
-                                Button {
-                                    store.replaceFreeItem(at: replacingIndex, with: preset)
-                                    dismiss()
-                                } label: {
-                                    VStack(spacing: 8) {
-                                        Text(preset.emoji)
-                                            .font(.system(size: 31))
-                                        Text(preset.title)
-                                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                                            .foregroundStyle(AppTheme.ink)
-                                    }
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 92)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                            .fill(AppTheme.card)
-                                            .overlay(
-                                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                                    .stroke(AppTheme.outline, lineWidth: 1)
-                                            )
-                                    )
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-
-                        Button {
-                            showingCustom.toggle()
-                        } label: {
-                            Label("自己新增", systemImage: "plus.circle.fill")
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 15)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(AppTheme.accent)
-
-                        if showingCustom {
-                            customEditor
-                        }
+                        Button{showingCustom.toggle()}label:{VStack(spacing:7){Image(systemName:"plus").font(.system(size:29,weight:.medium));Text("自訂").font(.system(size:13,weight:.bold,design:.rounded))}.foregroundStyle(AppTheme.ink).frame(maxWidth:.infinity).frame(height:96).background(RoundedRectangle(cornerRadius:17).fill(AppTheme.card))}.buttonStyle(.plain)
                     }
-                    .padding(18)
-                }
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("完成") { dismiss() }
-                }
-            }
+                    if showingCustom { customEditor }
+                }.padding(18)
+            }}
+            .toolbar{ToolbarItem(placement:.topBarLeading){Button{dismiss()}label:{Image(systemName:"chevron.left")}}}
         }
     }
 
     private var customEditor: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("我的確認格")
-                .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundStyle(AppTheme.ink)
-
-            HStack {
-                TextField("圖示", text: $customEmoji)
-                    .frame(width: 70)
-
-                TextField("例如：離子夾", text: $customTitle)
-            }
-            .textFieldStyle(.roundedBorder)
-
-            TextField("完成後顯示，例如：拔了", text: $customVerb)
-                .textFieldStyle(.roundedBorder)
-
-            Button("使用這一格") {
-                store.replaceFreeItem(
-                    at: replacingIndex,
-                    customTitle: customTitle,
-                    emoji: customEmoji,
-                    completedVerb: customVerb
-                )
-                dismiss()
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(AppTheme.accent)
-            .disabled(customTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(AppTheme.card)
-        )
+        VStack(alignment:.leading,spacing:12){
+            Text("自訂項目").font(.system(size:20,weight:.black,design:.rounded))
+            HStack{TextField("圖示",text:$customEmoji).frame(width:70);TextField("例如：離子夾",text:$customTitle)}.textFieldStyle(.roundedBorder)
+            TextField("完成文字，例如：拔了",text:$customVerb).textFieldStyle(.roundedBorder)
+            Button("儲存這一格"){store.replaceFreeItem(at:replacingIndex,customTitle:customTitle,emoji:customEmoji,completedVerb:customVerb);dismiss()}
+                .font(.system(size:15,weight:.bold,design:.rounded)).frame(maxWidth:.infinity).padding(.vertical,13).foregroundStyle(.white).background(RoundedRectangle(cornerRadius:15).fill(AppTheme.brown)).disabled(customTitle.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
+        }.padding(15).background(RoundedRectangle(cornerRadius:20).fill(AppTheme.card))
     }
 }
