@@ -6,71 +6,68 @@ struct HomeView: View {
 
     @State private var showingLocationSetup = false
 
+    var allConfirmedToday: Bool {
+        let calendar = Calendar.current
+        return store.home.items.allSatisfy { item in
+            guard let date = item.lastConfirmedAt else { return false }
+            return calendar.isDateInToday(date)
+        }
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("鎖了啦")
-                                .font(.system(size: 34, weight: .bold))
+            ZStack {
+                AppTheme.background
+                    .ignoresSafeArea()
 
-                            Text("不用再回頭想第二次。")
-                                .foregroundStyle(.secondary)
-                        }
+                ScrollView {
+                    VStack(spacing: 18) {
+                        header
 
-                        Spacer()
+                        MascotView(
+                            name: "鎖寶",
+                            petName: "毛孩"
+                        )
 
-                        Text(store.home.emoji)
-                            .font(.system(size: 42))
-                    }
+                        statusHeader
 
-                    if store.home.coordinate == nil {
-                        Button {
-                            showingLocationSetup = true
-                        } label: {
-                            Label(
-                                "先設定「我家」的位置",
-                                systemImage: "location.circle"
-                            )
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                        }
-                        .buttonStyle(.borderedProminent)
-                    } else {
-                        HStack(spacing: 8) {
-                            Image(systemName: "location.fill")
-                            Text("離開我家時會提醒")
-                        }
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
-                    }
-
-                    Text("今天好了沒？")
-                        .font(.title2.bold())
-                        .padding(.top, 8)
-
-                    ForEach(store.home.items) { item in
-                        CheckCardView(item: item) {
-                            withAnimation(.snappy) {
-                                store.confirm(itemID: item.id)
+                        VStack(spacing: 12) {
+                            ForEach(store.home.items) { item in
+                                CheckCardView(item: item) {
+                                    withAnimation(.spring(response: 0.32, dampingFraction: 0.72)) {
+                                        store.confirm(itemID: item.id)
+                                    }
+                                }
                             }
                         }
-                    }
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("免費版")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                        locationCard
 
-                        Text("1 個地方 · 3 個確認格")
-                            .font(.subheadline)
+                        if allConfirmedToday {
+                            HStack(spacing: 8) {
+                                Image(systemName: "checkmark.seal.fill")
+                                Text("全部都好了啦！")
+                            }
+                            .font(.system(size: 17, weight: .bold, design: .rounded))
+                            .foregroundStyle(AppTheme.success)
+                            .padding(.vertical, 13)
+                            .frame(maxWidth: .infinity)
+                            .background(
+                                Capsule()
+                                    .fill(AppTheme.success.opacity(0.12))
+                            )
+                        }
+
+                        Text("免費版 · 我家 + 3 個確認格")
+                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .foregroundStyle(AppTheme.muted)
+                            .padding(.top, 4)
                     }
+                    .padding(.horizontal, 18)
                     .padding(.top, 10)
+                    .padding(.bottom, 32)
                 }
-                .padding(20)
             }
-            .background(Color(.systemGroupedBackground))
             .sheet(isPresented: $showingLocationSetup) {
                 LocationSetupView(
                     store: store,
@@ -78,5 +75,95 @@ struct HomeView: View {
                 )
             }
         }
+        .tint(AppTheme.accent)
+    }
+
+    private var header: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("鎖了啦")
+                    .font(.system(size: 33, weight: .black, design: .rounded))
+                    .foregroundStyle(AppTheme.ink)
+
+                Text("不用再回頭想第二次")
+                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .foregroundStyle(AppTheme.muted)
+            }
+
+            Spacer()
+
+            Button {
+                showingLocationSetup = true
+            } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(AppTheme.ink)
+                    .frame(width: 44, height: 44)
+                    .background(
+                        Circle()
+                            .fill(AppTheme.card)
+                    )
+            }
+        }
+    }
+
+    private var statusHeader: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(store.home.emoji) \(store.home.name)")
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(AppTheme.ink)
+
+                Text("今天好了沒？")
+                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .foregroundStyle(AppTheme.muted)
+            }
+
+            Spacer()
+
+            if allConfirmedToday {
+                Text("安心 ✓")
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(AppTheme.success)
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    private var locationCard: some View {
+        Button {
+            showingLocationSetup = true
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: store.home.coordinate == nil ? "location.circle" : "location.fill")
+                    .font(.system(size: 23))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(store.home.coordinate == nil ? "設定我家的位置" : "離開我家時自動提醒")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+
+                    Text(store.home.coordinate == nil ? "設定後才會啟用離家提醒" : "核心資料只存在你的 iPhone")
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundStyle(AppTheme.muted)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(AppTheme.muted)
+            }
+            .foregroundStyle(AppTheme.ink)
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(AppTheme.card)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .stroke(AppTheme.outline, lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
     }
 }
