@@ -19,9 +19,9 @@ final class AppStore: ObservableObject {
                 name: "我家",
                 emoji: "🏠",
                 items: [
-                    CheckItem(title: "門", emoji: "🔒"),
-                    CheckItem(title: "瓦斯", emoji: "🔥"),
-                    CheckItem(title: "鑰匙", emoji: "🔑")
+                    CheckItem(title: "門", emoji: "🔒", completedVerb: "鎖了"),
+                    CheckItem(title: "瓦斯", emoji: "🔥", completedVerb: "關了"),
+                    CheckItem(title: "毛孩", emoji: "🐾", completedVerb: "餵了")
                 ]
             )
         }
@@ -32,6 +32,48 @@ final class AppStore: ObservableObject {
             return
         }
         home.items[index].lastConfirmedAt = Date()
+    }
+
+    func replaceFreeItems(with presets: [CheckPreset]) {
+        let selected = Array(presets.prefix(3))
+        guard selected.count == 3 else { return }
+
+        home.items = selected.map {
+            CheckItem(
+                title: $0.title,
+                emoji: $0.emoji,
+                completedVerb: $0.completedVerb
+            )
+        }
+    }
+
+    func replaceFreeItem(at index: Int, with preset: CheckPreset) {
+        guard home.items.indices.contains(index) else { return }
+        home.items[index] = CheckItem(
+            title: preset.title,
+            emoji: preset.emoji,
+            completedVerb: preset.completedVerb
+        )
+    }
+
+    func replaceFreeItem(
+        at index: Int,
+        customTitle: String,
+        emoji: String,
+        completedVerb: String
+    ) {
+        guard home.items.indices.contains(index) else { return }
+
+        let cleanedTitle = customTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanedVerb = completedVerb.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !cleanedTitle.isEmpty else { return }
+
+        home.items[index] = CheckItem(
+            title: cleanedTitle,
+            emoji: emoji.isEmpty ? "✓" : emoji,
+            completedVerb: cleanedVerb.isEmpty ? "好了" : cleanedVerb
+        )
     }
 
     func updateHomeLocation(latitude: Double, longitude: Double) {

@@ -5,6 +5,7 @@ struct HomeView: View {
     @ObservedObject var locationManager: LocationManager
 
     @State private var showingLocationSetup = false
+    @State private var editingItemIndex: Int?
 
     var allConfirmedToday: Bool {
         let calendar = Calendar.current
@@ -26,20 +27,30 @@ struct HomeView: View {
 
                         MascotView(
                             name: "鎖寶",
-                            petName: "毛孩"
+                            petName: mascotSubject
                         )
 
                         statusHeader
 
                         VStack(spacing: 12) {
-                            ForEach(store.home.items) { item in
-                                CheckCardView(item: item) {
-                                    withAnimation(.spring(response: 0.32, dampingFraction: 0.72)) {
-                                        store.confirm(itemID: item.id)
+                            ForEach(Array(store.home.items.enumerated()), id: \.element.id) { index, item in
+                                CheckCardView(
+                                    item: item,
+                                    onConfirm: {
+                                        withAnimation(.spring(response: 0.32, dampingFraction: 0.72)) {
+                                            store.confirm(itemID: item.id)
+                                        }
+                                    },
+                                    onEdit: {
+                                        editingItemIndex = index
                                     }
-                                }
+                                )
                             }
                         }
+
+                        Text("免費版固定 3 格 · 三格內容都可以自由換")
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(AppTheme.muted)
 
                         locationCard
 
@@ -57,11 +68,6 @@ struct HomeView: View {
                                     .fill(AppTheme.success.opacity(0.12))
                             )
                         }
-
-                        Text("免費版 · 我家 + 3 個確認格")
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
-                            .foregroundStyle(AppTheme.muted)
-                            .padding(.top, 4)
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 10)
@@ -74,8 +80,25 @@ struct HomeView: View {
                     locationManager: locationManager
                 )
             }
+            .sheet(
+                isPresented: Binding(
+                    get: { editingItemIndex != nil },
+                    set: { if !$0 { editingItemIndex = nil } }
+                )
+            ) {
+                if let index = editingItemIndex {
+                    ItemPickerView(store: store, replacingIndex: index)
+                }
+            }
         }
         .tint(AppTheme.accent)
+    }
+
+    private var mascotSubject: String {
+        if let pet = store.home.items.first(where: { $0.title.contains("毛") || $0.emoji == "🐾" }) {
+            return pet.title
+        }
+        return store.home.items.first?.title ?? "今天"
     }
 
     private var header: some View {
@@ -99,10 +122,7 @@ struct HomeView: View {
                     .font(.system(size: 18))
                     .foregroundStyle(AppTheme.ink)
                     .frame(width: 44, height: 44)
-                    .background(
-                        Circle()
-                            .fill(AppTheme.card)
-                    )
+                    .background(Circle().fill(AppTheme.card))
             }
         }
     }
