@@ -3,14 +3,19 @@ import Foundation
 @MainActor
 final class AppStore: ObservableObject {
     @Published var home: Place {
-        didSet { save() }
+        didSet { saveHome() }
     }
 
-    private let storageKey = "locklela.home.place.v1"
+    @Published var preferences: AppPreferences {
+        didSet { savePreferences() }
+    }
+
+    private let homeStorageKey = "locklela.home.place.v1"
+    private let preferencesStorageKey = "locklela.preferences.v1"
 
     init() {
         if
-            let data = UserDefaults.standard.data(forKey: storageKey),
+            let data = UserDefaults.standard.data(forKey: homeStorageKey),
             let decoded = try? JSONDecoder().decode(Place.self, from: data)
         {
             self.home = decoded
@@ -25,6 +30,19 @@ final class AppStore: ObservableObject {
                 ]
             )
         }
+
+        if
+            let data = UserDefaults.standard.data(forKey: preferencesStorageKey),
+            let decoded = try? JSONDecoder().decode(AppPreferences.self, from: data)
+        {
+            self.preferences = decoded
+        } else {
+            self.preferences = AppPreferences()
+        }
+    }
+
+    func text(_ key: LocklelaTextKey) -> String {
+        LocklelaText.value(key, language: preferences.language)
     }
 
     func confirm(itemID: UUID) {
@@ -50,6 +68,7 @@ final class AppStore: ObservableObject {
 
     func replaceFreeItem(at index: Int, with preset: CheckPreset) {
         guard home.items.indices.contains(index) else { return }
+
         home.items[index] = CheckItem(
             title: preset.title,
             emoji: preset.emoji,
@@ -83,8 +102,13 @@ final class AppStore: ObservableObject {
         home.longitude = longitude
     }
 
-    private func save() {
+    private func saveHome() {
         guard let data = try? JSONEncoder().encode(home) else { return }
-        UserDefaults.standard.set(data, forKey: storageKey)
+        UserDefaults.standard.set(data, forKey: homeStorageKey)
+    }
+
+    private func savePreferences() {
+        guard let data = try? JSONEncoder().encode(preferences) else { return }
+        UserDefaults.standard.set(data, forKey: preferencesStorageKey)
     }
 }
